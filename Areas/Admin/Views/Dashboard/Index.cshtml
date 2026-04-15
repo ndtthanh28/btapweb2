@@ -1,0 +1,88 @@
+﻿@model List<btapweb2.Models.Order>
+
+@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+
+<h2 class="mb-4">Dashboard Admin</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Tổng sản phẩm</h6>
+                <h3>@ViewBag.TotalProducts</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Tổng đơn hàng</h6>
+                <h3>@ViewBag.TotalOrders</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Tổng bài viết</h6>
+                <h3>@ViewBag.TotalPosts</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Doanh thu đã giao</h6>
+                <h3>@(((decimal)ViewBag.TotalRevenue).ToString("N0")) đ</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-primary">Quản lý sản phẩm</a>
+    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-outline-primary">Quản lý đơn hàng</a>
+    <a asp-area="Admin" asp-controller="Blog" asp-action="Index" class="btn btn-outline-primary">Quản lý blog</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="mb-3">5 đơn hàng gần nhất</h4>
+
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">Chưa có đơn hàng nào.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Trạng thái</th>
+                            <th>Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Code</td>
+                                <td>@item.FullName</td>
+                                <td>@item.Status</td>
+                                <td>@item.TotalAmount.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

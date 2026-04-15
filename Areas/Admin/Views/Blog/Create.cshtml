@@ -1,0 +1,79 @@
+﻿@model btapweb2.Models.ViewModels.BlogPostVM
+@using btapweb2.Models
+
+@{
+    ViewData["Title"] = "Thêm bài viết";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+}
+
+<h2 class="mb-4">Thêm bài viết</h2>
+
+<form asp-area="Admin" asp-controller="Blog" asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">Tiêu đề</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Summary" class="form-label">Tóm tắt</label>
+        <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Summary" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Content" class="form-label">Nội dung</label>
+        <textarea asp-for="Content" class="form-control" rows="8"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="CategoryId" class="form-label">Danh mục</label>
+            <select asp-for="CategoryId" class="form-select">
+                <option value="">-- Chọn danh mục --</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ProductId" class="form-label">Sản phẩm liên quan</label>
+            <select asp-for="ProductId" class="form-select">
+                <option value="">-- Không gắn sản phẩm --</option>
+                @foreach (var p in products)
+                {
+                    <option value="@p.Id">@p.Name</option>
+                }
+            </select>
+            <span asp-validation-for="ProductId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Ảnh bài viết</label>
+        <input type="file" name="imageFile" class="form-control" />
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="Publish" class="form-check-input" />
+        <label asp-for="Publish" class="form-check-label">Xuất bản ngay</label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Lưu</button>
+    <a asp-area="Admin" asp-controller="Blog" asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

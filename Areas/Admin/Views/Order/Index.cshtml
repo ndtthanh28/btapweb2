@@ -1,0 +1,117 @@
+﻿@model List<btapweb2.Models.Order>
+@using btapweb2.Models
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    OrderStatus? selectedStatus = ViewBag.Status != null ? (OrderStatus)ViewBag.Status : null;
+}
+
+<h2 class="mb-4">Quản lý đơn hàng</h2>
+
+<form method="get" asp-area="Admin" asp-controller="Order" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="">-- Tất cả trạng thái --</option>
+
+            @if (selectedStatus == OrderStatus.Pending)
+            {
+                <option value="Pending" selected>Pending</option>
+            }
+            else
+            {
+                <option value="Pending">Pending</option>
+            }
+
+            @if (selectedStatus == OrderStatus.Confirmed)
+            {
+                <option value="Confirmed" selected>Confirmed</option>
+            }
+            else
+            {
+                <option value="Confirmed">Confirmed</option>
+            }
+
+            @if (selectedStatus == OrderStatus.Shipping)
+            {
+                <option value="Shipping" selected>Shipping</option>
+            }
+            else
+            {
+                <option value="Shipping">Shipping</option>
+            }
+
+            @if (selectedStatus == OrderStatus.Delivered)
+            {
+                <option value="Delivered" selected>Delivered</option>
+            }
+            else
+            {
+                <option value="Delivered">Delivered</option>
+            }
+
+            @if (selectedStatus == OrderStatus.Cancelled)
+            {
+                <option value="Cancelled" selected>Cancelled</option>
+            }
+            else
+            {
+                <option value="Cancelled">Cancelled</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Lọc</button>
+    </div>
+
+    <div class="col-auto">
+        <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-secondary">Bỏ lọc</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Chưa có đơn hàng nào.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>SĐT</th>
+                    <th>Trạng thái</th>
+                    <th>Tổng tiền</th>
+                    <th style="width:120px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Code</td>
+                        <td>@item.FullName</td>
+                        <td>@item.Phone</td>
+                        <td>@item.Status</td>
+                        <td>@item.TotalAmount.ToString("N0") đ</td>
+                        <td>
+                            <a asp-area="Admin"
+                               asp-controller="Order"
+                               asp-action="Detail"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-primary">
+                                Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
