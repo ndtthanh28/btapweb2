@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: btapweb2
+    runtime: docker
+    repo: https://github.com/ndtthanh28/btapweb2
+    plan: starter
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://+:10000
+      - key: ConnectionStrings__DefaultConnection
+        value: Data Source=/var/data/shopapp.db
+      - key: Vnpay__ReturnUrl
+        sync: false
+      - key: Vnpay__IpnUrl
+        sync: false
+    disk:
+      name: shop-data
+      mountPath: /var/data
+      sizeGB: 1
