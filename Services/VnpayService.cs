@@ -31,7 +31,7 @@ namespace btapweb2.Services
                 throw new Exception("Cấu hình VNPAY chưa đầy đủ.");
             }
 
-            var vnTime = DateTime.Now;
+            var vnTime = GetVietnamTimeNow();
             var expireTime = vnTime.AddMinutes(15);
             var ipAddr = GetIpAddress(context);
 
@@ -127,6 +127,29 @@ namespace btapweb2.Services
 
             var ip = context.Connection.RemoteIpAddress?.ToString();
             return string.IsNullOrWhiteSpace(ip) ? "127.0.0.1" : ip;
+        }
+
+        private static DateTime GetVietnamTimeNow()
+        {
+            try
+            {
+                // Linux / Docker
+                var tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+                return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz);
+            }
+            catch
+            {
+                try
+                {
+                    // Windows
+                    var tz = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+                    return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz);
+                }
+                catch
+                {
+                    return DateTime.UtcNow.AddHours(7);
+                }
+            }
         }
     }
 }
