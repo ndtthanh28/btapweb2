@@ -7,12 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Lấy connection string
+// Connection string
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                       ?? "Data Source=shopapp.db";
-
-// Tự tạo thư mục chứa SQLite nếu đang dùng path như /var/data/shopapp.db
-EnsureSqliteDirectoryExists(connectionString);
 
 // DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -64,7 +61,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Quan trọng khi chạy sau proxy của Render
+// Quan trọng khi chạy sau proxy như Render
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
@@ -103,26 +100,3 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
-
-static void EnsureSqliteDirectoryExists(string connectionString)
-{
-    var parts = connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries);
-
-    var dataSourcePart = parts
-        .FirstOrDefault(x => x.Trim().StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase));
-
-    if (string.IsNullOrWhiteSpace(dataSourcePart))
-        return;
-
-    var dbPath = dataSourcePart.Split('=', 2)[1].Trim();
-
-    if (string.IsNullOrWhiteSpace(dbPath))
-        return;
-
-    var directory = Path.GetDirectoryName(dbPath);
-
-    if (!string.IsNullOrWhiteSpace(directory))
-    {
-        Directory.CreateDirectory(directory);
-    }
-}

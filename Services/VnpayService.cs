@@ -23,6 +23,14 @@ namespace btapweb2.Services
             var baseUrl = (_configuration["Vnpay:BaseUrl"] ?? "").Trim();
             var returnUrl = (_configuration["Vnpay:ReturnUrl"] ?? "").Trim();
 
+            if (string.IsNullOrWhiteSpace(tmnCode) ||
+                string.IsNullOrWhiteSpace(hashSecret) ||
+                string.IsNullOrWhiteSpace(baseUrl) ||
+                string.IsNullOrWhiteSpace(returnUrl))
+            {
+                throw new Exception("Cấu hình VNPAY chưa đầy đủ.");
+            }
+
             var vnTime = DateTime.Now;
             var expireTime = vnTime.AddMinutes(15);
             var ipAddr = GetIpAddress(context);
@@ -46,7 +54,6 @@ namespace btapweb2.Services
 
             var hashData = BuildHashData(vnpParams);
             var secureHash = HmacSha512(hashSecret, hashData);
-
             var query = BuildQuery(vnpParams);
 
             return $"{baseUrl}?{query}&vnp_SecureHash={secureHash}";
@@ -57,7 +64,7 @@ namespace btapweb2.Services
             var hashSecret = (_configuration["Vnpay:HashSecret"] ?? "").Trim();
             var receivedHash = queryCollection["vnp_SecureHash"].ToString();
 
-            if (string.IsNullOrWhiteSpace(receivedHash))
+            if (string.IsNullOrWhiteSpace(hashSecret) || string.IsNullOrWhiteSpace(receivedHash))
                 return false;
 
             var vnpParams = new SortedDictionary<string, string>();
@@ -106,6 +113,18 @@ namespace btapweb2.Services
 
         private static string GetIpAddress(HttpContext context)
         {
+            var forwardedFor = context.Request.Headers["X-Forwarded-For"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(forwardedFor))
+            {
+                var firstIp = forwardedFor.Split(',').FirstOrDefault()?.Trim();
+                if (!string.IsNullOrWhiteSpace(firstIp))
+                    return firstIp;
+            }
+
+            var realIp = context.Request.Headers["X-Real-IP"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(realIp))
+                return realIp.Trim();
+
             var ip = context.Connection.RemoteIpAddress?.ToString();
             return string.IsNullOrWhiteSpace(ip) ? "127.0.0.1" : ip;
         }

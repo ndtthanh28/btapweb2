@@ -115,7 +115,6 @@ namespace btapweb2.Controllers
                 _context.Orders.Add(order);
                 await _context.SaveChangesAsync();
 
-                // COD: trừ kho ngay
                 if (vm.PaymentMethod == PaymentMethod.COD)
                 {
                     foreach (var item in cart)
@@ -135,7 +134,6 @@ namespace btapweb2.Controllers
                     return RedirectToAction(nameof(Success));
                 }
 
-                // VNPAY: chỉ tạo đơn pending, chưa trừ kho ở đây
                 await transaction.CommitAsync();
 
                 var paymentUrl = _vnpayService.CreatePaymentUrl(HttpContext, order);
@@ -204,8 +202,11 @@ namespace btapweb2.Controllers
                 return RedirectToAction(nameof(Success));
             }
 
-            order.Status = OrderStatus.Cancelled;
-            await _context.SaveChangesAsync();
+            if (!order.IsPaid)
+            {
+                order.Status = OrderStatus.Cancelled;
+                await _context.SaveChangesAsync();
+            }
 
             TempData["Error"] = $"Thanh toán VNPAY chưa thành công. Mã lỗi: {responseCode}";
             return RedirectToAction("Index", "Cart");
